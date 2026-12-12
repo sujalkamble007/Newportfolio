@@ -122,14 +122,24 @@ function triggerScrollTone(ctx: AudioContext, direction: "down" | "up"): void {
   harmonic.stop(now + 0.018);
 }
 
-export function unlockAudio(): void {
+export function unlockAudio(onUnlock?: () => void): void {
   if (isSoundMuted()) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   preloadClickBuffer(ctx);
-  if (ctx.state === "suspended") {
-    ctx.resume().catch(() => {});
+  if (ctx.state === "running") {
+    onUnlock?.();
+    return;
   }
+  if (ctx.state === "suspended") {
+    ctx.resume().then(() => {
+      if (ctx.state === "running") onUnlock?.();
+    }).catch(() => {});
+  }
+}
+
+export function isAudioUnlocked(): boolean {
+  return audioCtx?.state === "running";
 }
 
 /** Play a subtle directional scroll sound. */

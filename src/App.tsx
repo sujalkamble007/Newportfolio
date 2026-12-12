@@ -17,8 +17,9 @@ import { GithubActivity } from "@/sections/GithubActivity";
 import { CommandPalette } from "@/components/command-palette";
 import { WritingPage } from "@/pages/WritingPage";
 import { Konami } from "@/components/konami";
-import { playClickSound, playScrollSound, unlockAudio } from "@/utils/sound";
-import { MotionConfig } from "framer-motion";
+import { playClickSound, playScrollSound, unlockAudio, isAudioUnlocked, isSoundMuted } from "@/utils/sound";
+import { MotionConfig, AnimatePresence, motion } from "framer-motion";
+import { Volume2 } from "lucide-react";
 import { Analytics } from "@vercel/analytics/react";
 
 function ScrollToTop() {
@@ -55,6 +56,7 @@ function MainLayout({ onOpenPalette }: { onOpenPalette: () => void }) {
 
 export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [audioReady, setAudioReady] = useState(() => isAudioUnlocked() || isSoundMuted());
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -70,9 +72,11 @@ export function App() {
   // Unlock AudioContext on first user gesture and play click/tap sound on interactive elements
   useEffect(() => {
     const selector = 'button, a, [role="button"], input[type="button"], input[type="submit"], summary';
-    const handleUnlock = () => unlockAudio();
+    const markReady = () => setAudioReady(true);
+    unlockAudio(markReady);
+    const handleUnlock = () => unlockAudio(markReady);
     const handleClick = (e: MouseEvent) => {
-      unlockAudio();
+      unlockAudio(markReady);
       if (e.target instanceof Element && e.target.closest(selector)) {
         playClickSound();
       }
@@ -172,6 +176,22 @@ export function App() {
 
               <Footer />
               <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+              <AnimatePresence>
+                {!audioReady && (
+                  <motion.button
+                    type="button"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.25 }}
+                    onClick={() => unlockAudio(() => setAudioReady(true))}
+                    className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)]/90 px-3.5 py-1.5 font-mono text-[11px] text-[var(--muted)] shadow-lg backdrop-blur-md transition-colors hover:text-[var(--fg)] cursor-pointer whitespace-nowrap"
+                  >
+                    <Volume2 size={13} aria-hidden />
+                    <span>Click anywhere to enable sound</span>
+                  </motion.button>
+                )}
+              </AnimatePresence>
             </div>
           </BrowserRouter>
         </VisitorProvider>
