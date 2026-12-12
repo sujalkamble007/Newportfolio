@@ -51,20 +51,20 @@ export function Contact({ detailed = false }: { detailed?: boolean }) {
     return (
       <section id="contact">
         <SectionHeader title="Contact" />
-        <Shell className="px-6 py-8 sm:px-8 sm:py-10">
-          <h1 className="font-serif text-4xl sm:text-5xl">{site.contactTitle}</h1>
-          <p className="my-5 text-[15px] leading-relaxed text-[var(--muted)]">{site.contactIntro}</p>
+        <Shell className="px-6 py-6 sm:px-8 sm:py-7">
+          <h1 className="font-serif text-3xl sm:text-4xl">{site.contactTitle}</h1>
+          <p className="my-3.5 text-[14px] leading-relaxed text-[var(--muted)]">{site.contactIntro}</p>
           <div className="rounded-xl overflow-hidden border border-[var(--line)]">
-            <div className="flex items-center gap-2 bg-[var(--chip)] px-5 py-3 border-b border-[var(--line)] font-semibold text-sm">
-              <MailIcon /> Email
+            <div className="flex items-center gap-2 bg-[var(--chip)] px-4 py-2.5 border-b border-[var(--line)] font-semibold text-xs">
+              <MailIcon className="size-4" /> Email
             </div>
-            <div className="p-5">
-              <a href={site.socials.email} className="font-mono text-[13px] sm:text-xl break-words text-blue-400 [.light_&]:text-blue-700 hover:underline">{site.email}</a>
-              <div className="flex flex-wrap gap-3 mt-4 text-sm font-semibold">
-                <a href={site.socials.email} className="px-3 py-2 rounded-md bg-[var(--fg)] text-[var(--bg)]">Email me</a>
+            <div className="p-4">
+              <a href={site.socials.email} className="font-mono text-[13px] sm:text-lg break-words text-blue-400 [.light_&]:text-blue-700 hover:underline">{site.email}</a>
+              <div className="flex flex-wrap gap-2.5 mt-3 text-xs font-semibold">
+                <a href={site.socials.email} className="px-3 py-1.5 rounded-md bg-[var(--fg)] text-[var(--bg)]">Email me</a>
                 <button type="button" onClick={copyEmail} aria-live="polite"
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-[var(--line)] hover:bg-[var(--hover)]">
-                  {copyState === "copied" ? <><Check size={15} /> Copied</> : <><Copy size={15} /> Copy email</>}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--line)] hover:bg-[var(--hover)]">
+                  {copyState === "copied" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy email</>}
                 </button>
               </div>
               {copyState === "error" && <p role="alert" className="text-xs mt-2">Select the address above to copy it manually.</p>}
@@ -72,14 +72,14 @@ export function Contact({ detailed = false }: { detailed?: boolean }) {
             <div className="grid sm:grid-cols-2 gap-px bg-[var(--line)] border-t border-[var(--line)]">
               {profiles.map(({ label, href, Icon, span }) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer"
-                  className={`flex items-center gap-3 bg-[var(--bg)] hover:bg-[var(--chip)] px-5 py-4 text-sm font-semibold focus-visible:outline-offset-[-3px] ${span ? "sm:col-span-2" : ""}`}>
-                  <Icon className="size-5 text-[var(--muted)]" />
+                  className={`flex items-center gap-3 bg-[var(--bg)] hover:bg-[var(--chip)] px-4 py-3 text-[13px] font-semibold focus-visible:outline-offset-[-3px] ${span ? "sm:col-span-2" : ""}`}>
+                  <Icon className="size-4 text-[var(--muted)]" />
                   <span>{label}
-                    <span className="mt-1 block text-[11px] font-mono text-[var(--muted)]">
+                    <span className="mt-0.5 block text-[11px] font-mono text-[var(--muted)]">
                       {href === site.socials.resume ? "PDF" : href.replace(/^https?:\/\/(www\.)?[^/]+\//, "").replace(/\/$/, "")}
                     </span>
                   </span>
-                  <ArrowUpRight className="ml-auto size-4 text-[var(--muted)]" />
+                  <ArrowUpRight className="ml-auto size-3.5 text-[var(--muted)]" />
                 </a>
               ))}
             </div>

@@ -122,69 +122,30 @@ function triggerScrollTone(ctx: AudioContext, direction: "down" | "up"): void {
   harmonic.stop(now + 0.018);
 }
 
-function triggerBoundaryTone(ctx: AudioContext): void {
-  const now = ctx.currentTime;
-
-  // Compact elastic "toiiing" spring bounce (~55ms)
-  const osc = ctx.createOscillator();
-  const lfo = ctx.createOscillator();
-  const lfoGain = ctx.createGain();
-  const gain = ctx.createGain();
-
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(240, now);
-  osc.frequency.exponentialRampToValueAtTime(450, now + 0.015);
-  osc.frequency.exponentialRampToValueAtTime(390, now + 0.052);
-
-  // Quick vibrato wobble for the "iiing" ring
-  lfo.type = "sine";
-  lfo.frequency.setValueAtTime(38, now);
-  lfoGain.gain.setValueAtTime(16, now);
-  lfo.connect(lfoGain);
-  lfoGain.connect(osc.frequency);
-
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(0.1, now + 0.005);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-
-  osc.start(now);
-  lfo.start(now);
-  osc.stop(now + 0.058);
-  lfo.stop(now + 0.058);
+export function unlockAudio(): void {
+  if (isSoundMuted()) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  preloadClickBuffer(ctx);
+  if (ctx.state === "suspended") {
+    ctx.resume().catch(() => {});
+  }
 }
 
-/** Play a subtle mechanical scroll-wheel detent sound. */
+/** Play a subtle directional scroll sound. */
 export function playScrollSound(direction: "down" | "up"): void {
   if (isSoundMuted()) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
-  try {
-    if (ctx.state === "suspended") {
-      ctx.resume().then(() => triggerScrollTone(ctx, direction)).catch(() => {});
-    } else {
-      triggerScrollTone(ctx, direction);
-    }
-  } catch {
-    // ignore audio errors
+  // Never queue scroll ticks while suspended; browsers only unlock AudioContext on click/key/touchstart
+  if (ctx.state !== "running") {
+    ctx.resume().catch(() => {});
+    return;
   }
-}
-
-/** Play a soft damped stop sound when reaching the top or bottom of the page. */
-export function playScrollBoundarySound(): void {
-  if (isSoundMuted()) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
 
   try {
-    if (ctx.state === "suspended") {
-      ctx.resume().then(() => triggerBoundaryTone(ctx)).catch(() => {});
-    } else {
-      triggerBoundaryTone(ctx);
-    }
+    triggerScrollTone(ctx, direction);
   } catch {
     // ignore audio errors
   }

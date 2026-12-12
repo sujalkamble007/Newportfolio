@@ -128,17 +128,6 @@ export function CommandPalette({
       },
     },
     {
-      id: "nav-writing",
-      category: "navigation",
-      title: "Go to Writing",
-      subtitle: site.writingNotice,
-      icon: <BookOpen size={16} />,
-      action: () => {
-        navigate("/writing");
-        handleClose();
-      },
-    },
-    {
       id: "nav-contact",
       category: "navigation",
       title: "Go to Contact",

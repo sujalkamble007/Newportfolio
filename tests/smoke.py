@@ -58,12 +58,12 @@ def smoke(browser, url):
         # On touch screens the switch icon is hidden, so tap the avatar itself.
         control = ('[title="Click to change profile image"]' if size == 'mobile'
                    else '[aria-label="Switch profile image"]')
-        for src in ('/steve-jobs.webp', '/sujal.jpg'):
+        for src in ('/sujal.jpg', '/steve-jobs.webp'):
             find(control).click()
             avatar = find(f'img[src="{src}"]')
             wait.until(lambda _: avatar.get_property('complete') and avatar.get_property('naturalWidth'))
-            if src == '/steve-jobs.webp':
-                assert 'Steve Jobs' in avatar.get_attribute('alt')
+            if src == '/sujal.jpg':
+                assert 'Sujal Kamble' in avatar.get_attribute('alt')
                 screenshot(size + '-alternate')
 
     def viewport(w, h, mobile):
@@ -83,14 +83,13 @@ def smoke(browser, url):
     print('Activity:', js('return document.getElementById("github").innerText').splitlines()[-3:])
     print('Counter:', js("return document.querySelector('h1').parentElement.innerText").splitlines()[-1])
     assert 'Anurag' not in js('return document.body.innerText')
-    assert find('img[alt="Sujal Kamble"]').get_attribute('src').endswith('/sujal.jpg')
+    assert find('img[alt="Steve Jobs with the original Macintosh"]').get_attribute('src').endswith('/steve-jobs.webp')
     favicon = js('return document.querySelector("link[rel=icon]").href')
     assert favicon.endswith('/steve-jobs.webp')
     assert 'First Class with Distinction' in find('#about').get_attribute('textContent')
     assert 'Open Source' not in js('return document.body.innerText')
     assert not browser.find_elements(By.CSS_SELECTOR, '#opensource')
-    assert 'Writing will be available soon.' in find('#writing').text
-    assert not browser.find_elements(By.CSS_SELECTOR, '#writing a')
+    assert not browser.find_elements(By.CSS_SELECTOR, '#writing')
     assert len(browser.find_elements(By.CSS_SELECTOR, '#projects img')) == 6
     assert js("return [...document.querySelectorAll('#projects h3')].map(h=>h.innerText)") == [
         'EcoRecycle Platform', 'BlogNest', 'DoubtSolver', 'DeepRAG Document Intelligence',
@@ -188,7 +187,7 @@ def smoke(browser, url):
     viewport(390,844,True)
     browser.get(url)
     find('h1')
-    find('img[src="/sujal.jpg"]')
+    find('img[src="/steve-jobs.webp"]')
     screenshot('mobile')
     check_avatar_cycle('mobile')
     check_stack('mobile')

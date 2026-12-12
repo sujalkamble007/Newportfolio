@@ -17,7 +17,7 @@ import { GithubActivity } from "@/sections/GithubActivity";
 import { CommandPalette } from "@/components/command-palette";
 import { WritingPage } from "@/pages/WritingPage";
 import { Konami } from "@/components/konami";
-import { playClickSound, playScrollSound, playScrollBoundarySound } from "@/utils/sound";
+import { playClickSound, playScrollSound, unlockAudio } from "@/utils/sound";
 import { MotionConfig } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
 
@@ -67,36 +67,35 @@ export function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Tactile click/tap sound on interactive elements
+  // Unlock AudioContext on first user gesture and play click/tap sound on interactive elements
   useEffect(() => {
     const selector = 'button, a, [role="button"], input[type="button"], input[type="submit"], summary';
+    const handleUnlock = () => unlockAudio();
     const handleClick = (e: MouseEvent) => {
+      unlockAudio();
       if (e.target instanceof Element && e.target.closest(selector)) {
         playClickSound();
       }
     };
+    window.addEventListener("pointerdown", handleUnlock, { capture: true, passive: true });
+    window.addEventListener("keydown", handleUnlock, { capture: true, passive: true });
+    window.addEventListener("touchstart", handleUnlock, { capture: true, passive: true });
     window.addEventListener("click", handleClick, { capture: true });
-    return () => window.removeEventListener("click", handleClick, { capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", handleUnlock, { capture: true });
+      window.removeEventListener("keydown", handleUnlock, { capture: true });
+      window.removeEventListener("touchstart", handleUnlock, { capture: true });
+      window.removeEventListener("click", handleClick, { capture: true });
+    };
   }, []);
 
-  // Mechanical scroll-wheel sound with top/bottom boundary stop
+  // Directional scroll sound (stops cleanly at top and bottom edges)
   useEffect(() => {
     const getMaxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     const clampY = () => Math.max(0, Math.min(window.scrollY, getMaxScroll()));
 
     let lastY = clampY();
     let lastPlayedAt = 0;
-    let lastBoundaryAt = 0;
-    let touchStartY = 0;
-    let wasAtTop = lastY <= 2;
-    let wasAtBottom = getMaxScroll() > 0 && lastY >= getMaxScroll() - 2;
-
-    const triggerBoundary = (now: number) => {
-      if (now - lastBoundaryAt >= 120) {
-        playScrollBoundarySound();
-        lastBoundaryAt = now;
-      }
-    };
 
     const handleScroll = () => {
       const maxScroll = getMaxScroll();
@@ -108,61 +107,20 @@ export function App() {
       const delta = currentY - lastY;
       const now = performance.now();
 
-      if ((atTop && !wasAtTop) || (atBottom && !wasAtBottom)) {
-        triggerBoundary(now);
+      if (atTop || atBottom) {
         lastY = currentY;
-        lastPlayedAt = now;
-      } else if (!atTop && !atBottom && Math.abs(delta) >= 120 && now - lastPlayedAt >= 85) {
+        return;
+      }
+
+      if (Math.abs(delta) >= 70 && now - lastPlayedAt >= 65) {
         playScrollSound(delta > 0 ? "down" : "up");
         lastY = currentY;
         lastPlayedAt = now;
       }
-
-      wasAtTop = atTop;
-      wasAtBottom = atBottom;
-    };
-
-    const handleWheel = (e: WheelEvent) => {
-      const maxScroll = getMaxScroll();
-      if (maxScroll <= 0) return;
-      const currentY = clampY();
-      const atTop = currentY <= 2;
-      const atBottom = currentY >= maxScroll - 2;
-
-      if ((atTop && e.deltaY < -2) || (atBottom && e.deltaY > 2)) {
-        triggerBoundary(performance.now());
-      }
-    };
-
-    const handleTouchStart = (e: TouchEvent) => {
-      touchStartY = e.touches[0]?.clientY ?? 0;
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      const maxScroll = getMaxScroll();
-      if (maxScroll <= 0) return;
-      const currentTouchY = e.touches[0]?.clientY ?? touchStartY;
-      const deltaY = touchStartY - currentTouchY; // > 0 means trying to scroll down
-      const currentY = clampY();
-      const atTop = currentY <= 2;
-      const atBottom = currentY >= maxScroll - 2;
-
-      if ((atTop && deltaY < -8) || (atBottom && deltaY > 8)) {
-        triggerBoundary(performance.now());
-        touchStartY = currentTouchY;
-      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("wheel", handleWheel, { passive: true });
-    window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("wheel", handleWheel);
-      window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchmove", handleTouchMove);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   // Dynamically load the cursor-following pixel cat (oneko.js)
