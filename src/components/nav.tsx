@@ -3,7 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import { Shell } from "@/components/Layout";
 import { site } from "@/config/site";
 import { useTheme } from "./theme-provider";
-import { Sun, Moon, Search, Menu, X } from "lucide-react";
+import { Sun, Moon, Search, Menu, X, Volume2, VolumeX } from "lucide-react";
+import { isSoundMuted, setSoundMuted } from "@/utils/sound";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function Nav({ onOpenPalette }: { onOpenPalette?: () => void }) {
@@ -11,6 +12,13 @@ export function Nav({ onOpenPalette }: { onOpenPalette?: () => void }) {
   const dark = theme === "dark";
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [muted, setMuted] = useState(() => isSoundMuted());
+
+  const toggleSound = () => {
+    const next = !muted;
+    setMuted(next);
+    setSoundMuted(next);
+  };
 
   const navLinks = [
     { label: "Home", path: "/" },
@@ -65,6 +73,16 @@ export function Nav({ onOpenPalette }: { onOpenPalette?: () => void }) {
 
           <button
             type="button"
+            onClick={toggleSound}
+            aria-label={muted ? "Unmute click sound" : "Mute click sound"}
+            title={muted ? "Unmute click sound" : "Mute click sound"}
+            className="grid size-7 place-items-center rounded-full border border-[var(--line)] text-[var(--muted)] transition-all duration-300 hover:text-[var(--fg)] cursor-pointer"
+          >
+            {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+          </button>
+
+          <button
+            type="button"
             onClick={toggleTheme}
             aria-label="Toggle theme"
             className="grid size-7 place-items-center rounded-full border border-[var(--line)] text-[var(--muted)] transition-all duration-300 hover:rotate-45 hover:text-[var(--fg)] cursor-pointer"
@@ -85,6 +103,15 @@ export function Nav({ onOpenPalette }: { onOpenPalette?: () => void }) {
               <Search className="size-4" />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={muted ? "Unmute click sound" : "Mute click sound"}
+            className="grid size-8 place-items-center rounded-full border border-[var(--line)] text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+          >
+            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+          </button>
 
           <button
             type="button"
